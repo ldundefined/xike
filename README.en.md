@@ -232,7 +232,8 @@ Validation covers pause/resume, simultaneous reminders, lock/sleep handling, fiv
 - Real Electron UI tests verify English by default, immediate Chinese/English switching, translated reminder windows and native titles, theme changes, settings, daily shutdown, and restart persistence.
 - Native blur verification compares actual desktop captures against a controlled checkerboard; a renderer screenshot alone does not prove desktop blur.
 - Widget geometry and the compact 560px layout are verified, including the clock and shutdown controls.
-- Real system shutdown, Windows login startup, full system lock/sleep flows, and the Windows 11 native backdrop require manual acceptance in the corresponding environment.
+- On 2026-11-30, a separate real shutdown acceptance run was explicitly authorized on this Windows 10 PC. V1.2.1 build code ran with an isolated profile in the development Electron runtime: the warning was acknowledged at 19:27, `shutdown.exe /s /t 0` succeeded at 19:32:00, and system events 109/13 recorded the shutdown transition and OS shutdown. A subsequent boot was recorded at 19:32:27 (Asia/Shanghai). This does not verify installed startup or other devices. Routine automated tests still mock system actions.
+- Windows login startup, full system lock/sleep flows, and the Windows 11 native backdrop require manual acceptance in the corresponding environment.
 - The widget can be covered by normal windows and follows ordinary **Win+D** behavior.
 - Full-screen reminder verification uses an actual Windows full-screen fixture and native z-order inspection, including competing topmost windows, focus preservation, dismissal, and opt-out. It does not establish compatibility with every game or DirectX exclusive full-screen mode.
 - Health reminders pause during quiet hours or absence, then resume in sequence.
@@ -262,6 +263,7 @@ Use `Vmajor.feature.fix`, starting at **V0.0.1**.
 - Fix the shutdown warning promoting skipping as its only primary action.
 - Make acknowledgement the primary action: it dismisses the warning while preserving the scheduled shutdown. Keep skipping as a secondary action, with English and Chinese labels updated.
 - Verify acknowledgement, dismissal, preserved timing, simulated execution, and explicit skipping in real Electron windows. Tests never perform a real shutdown.
+- In a separately authorized real acceptance run on this PC, confirm that dismissing the warning preserves the on-time Windows shutdown request; check OS shutdown and subsequent boot events. The build code uses an isolated profile without changing the everyday shutdown plan.
 
 ### V1.2.0 · 2026-11-21
 
