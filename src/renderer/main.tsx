@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Eye, CupSoda, PersonStanding, Power, Leaf, Check, X, Bell, Timer, ShieldCheck, ArrowUpRight, Moon, Sun, Palette, Monitor, GripHorizontal, Languages } from 'lucide-react';
 import type { Command, Kind, Settings, Snapshot } from '../shared/types';
@@ -55,6 +55,8 @@ type ViewProps = {
     send(command: Command): Promise<boolean>;
 };
 function Widget({ state, send }: ViewProps) {
+    const frameRef = useRef<HTMLElement>(null);
+    const contentRef = useRef<HTMLDivElement>(null);
     const t = translator(state.settings.language);
     const time = (at: number) => formatTime(state.settings.language, at);
     const dateTime = (at: number) => formatDateTime(state.settings.language, at);
@@ -64,7 +66,36 @@ function Widget({ state, send }: ViewProps) {
     const next = (kind: Kind) => state.due.includes(kind) ? t('该休息了') : t('{minutes} 分钟后', { minutes: Math.ceil(state.remaining[kind] / 60000) });
     const active = state.shutdown.at !== null;
     const wallDate = new Date(state.now);
-    return <main className="widget">
+    useLayoutEffect(() => {
+        const frame = frameRef.current, content = contentRef.current;
+        if (!frame || !content) return;
+        let disposed = false;
+        const fit = () => {
+            if (disposed) return;
+            // Measure the unscaled content, including wrapped translated text.
+            // Scale only its layout; the native window and glass stay full size.
+            content.style.setProperty('--widget-scale', '1');
+            const available = frame.clientHeight;
+            const required = Math.max(content.scrollHeight, content.getBoundingClientRect().height);
+            let scale = required > available ? Math.floor((available - 1) / required * 10_000) / 10_000 : 1;
+            content.style.setProperty('--widget-scale', String(Math.max(0.0001, scale)));
+            // Chromium rounds font and line metrics after zoom. Check the actual
+            // result as well, so accumulated rounding cannot clip the footer.
+            for (let pass = 0; pass < 4; pass++) {
+                const actual = content.getBoundingClientRect().height;
+                if (actual <= available + 0.25) break;
+                scale = Math.floor(scale * (available - 2) / actual * 10_000) / 10_000;
+                content.style.setProperty('--widget-scale', String(Math.max(0.0001, scale)));
+            }
+        };
+        fit();
+        const observer = new ResizeObserver(fit);
+        observer.observe(frame);
+        void document.fonts.ready.then(fit);
+        return () => { disposed = true; observer.disconnect(); };
+    }, [state.settings.language, state.settings.eyeSeconds, state.settings.moveSeconds,
+        state.shutdown.status, active, state.pauseReason, state.rest?.kind]);
+    return <main className="widget" ref={frameRef}><div className="widget-content" ref={contentRef}>
     <section className="widget-clock drag" aria-label={t("当前日期和时间")}>
       <time className="wall-time" dateTime={wallDate.toISOString()}>{time(state.now)}<span className="wall-seconds">:{String(wallDate.getSeconds()).padStart(2, '0')}</span></time>
       <div className="wall-calendar"><span className="wall-date">{formatDate(state.settings.language, state.now)}</span><span className="wall-weekday">{formatWeekday(state.settings.language, state.now)}</span></div>
@@ -108,7 +139,7 @@ function Widget({ state, send }: ViewProps) {
       {state.testMode ? t("预览模式 · 不执行真实关机") : state.pauseReason || t("离开电脑自动暂停")}
       <GripHorizontal size={15} className="drag"/>
     </footer>
-  </main>;
+  </div></main>;
 }
 function SettingsView({ state, send }: ViewProps) {
     const t = translator(state.settings.language);

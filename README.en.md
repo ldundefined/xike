@@ -4,7 +4,7 @@
 
 A Windows desktop companion for eye breaks, drinking water, movement, and a daily shutdown routine.
 
-**Current version: V1.2.1**
+**Current version: V1.2.2**
 
 **Status: A working Windows desktop application with an installer and an unpacked build.**
 
@@ -12,12 +12,12 @@ Source: [ldundefined/xike](https://github.com/ldundefined/xike). Download Window
 
 ## Install and use
 
-Supported platform: Windows 10/11 x64. Outputs are placed in `release/v1.2.1/`, isolating each version so a new build does not clean an older running build:
+Supported platform: Windows 10/11 x64. Outputs are placed in `release/v1.2.2/`, isolating each version so a new build does not clean an older running build:
 
-- `Xike-Setup-1.2.1.exe`: run the installation wizard, then launch the app.
+- `Xike-Setup-1.2.2.exe`: run the installation wizard, then launch the app.
 - `win-unpacked/息刻.exe`: the unpacked executable. Keep the entire `win-unpacked` directory; copying only the executable will not work.
 
-The widget docks to the right edge of the selected display. It stays 312px wide and fills the available desktop height without covering the taskbar. A live clock, full date, and weekday appear at the top. Drag the top area to another display to dock there. Click the status beside the brand name to pause or resume health reminders.
+The widget docks to the right edge of the selected display. It stays 312px wide and fills the available desktop height without covering the taskbar. A live clock, full date, and weekday appear at the top. Drag the top area to another display to dock there. Click the status beside the brand name to pause or resume health reminders. On smaller screens or at higher Windows display scaling, the widget uses a compact layout and automatically shrinks its contents further when needed. All sections and controls remain visible without vertical or horizontal scrollbars. A larger available area restores 100% scale; the outer window stays 312px wide and fills the work area.
 
 Double-click the leaf icon in the system tray to open settings, or right-click it and select **Open settings**. Windows may place the icon in the hidden tray icons area. Settings include language, appearance, frosted glass, reminder intervals, break durations, idle detection, sound, quiet hours, startup, and daily shutdown.
 
@@ -59,6 +59,10 @@ These screenshots come from actual Electron windows. Shutdown and startup action
 
 ![English widget](docs/screenshots/widget-en.png)
 
+Automatic fitting at a 420px viewport height, with every control visible without scrolling:
+
+![Small-screen widget](docs/screenshots/widget-small-en.png)
+
 ![English settings](docs/screenshots/settings-en.png)
 
 ![Settings grouped by reminder type](docs/screenshots/reminder-groups.png)
@@ -84,6 +88,7 @@ Vite serves the renderer during development. Restart the development command aft
 pnpm check       # TypeScript checks
 pnpm test        # Domain, storage, and i18n tests
 pnpm test:ui     # Build and test real Electron windows; simulate shutdown/startup
+pnpm test:fit    # Small-screen scaling, overflow and control visibility checks
 pnpm test:fullscreen # Windows fullscreen, native z-order, focus, and dismissal checks
 node scripts/shutdown-notice-test.mjs # Verify shutdown acknowledgement, skipping and simulated execution
 node scripts/glass-test.mjs # Verify native glass on an interactive Windows desktop
@@ -231,7 +236,7 @@ Validation covers pause/resume, simultaneous reminders, lock/sleep handling, fiv
 - TypeScript checks and automated domain, storage, and i18n tests cover defaults, migration, translations, date formats, and unchanged schedules after language changes.
 - Real Electron UI tests verify English by default, immediate Chinese/English switching, translated reminder windows and native titles, theme changes, settings, daily shutdown, and restart persistence.
 - Native blur verification compares actual desktop captures against a controlled checkerboard; a renderer screenshot alone does not prove desktop blur.
-- Widget geometry and the compact 560px layout are verified, including the clock and shutdown controls.
+- Small-screen checks cover English/Chinese, daily shutdown enabled/disabled, 360–1080px viewport heights, and media-query boundaries. They inspect actual text/control bounds and document/widget overflow, verify restoration to 100%, and exercise buttons after scaling. The same cases also run at a 150% Chromium display scale without changing the development PC’s display settings.
 - On 2026-11-30, a separate real shutdown acceptance run was explicitly authorized on this Windows 10 PC. V1.2.1 build code ran with an isolated profile in the development Electron runtime: the warning was acknowledged at 19:27, `shutdown.exe /s /t 0` succeeded at 19:32:00, and system events 109/13 recorded the shutdown transition and OS shutdown. A subsequent boot was recorded at 19:32:27 (Asia/Shanghai). This does not verify installed startup or other devices. Routine automated tests still mock system actions.
 - Windows login startup, full system lock/sleep flows, and the Windows 11 native backdrop require manual acceptance in the corresponding environment.
 - The widget can be covered by normal windows and follows ordinary **Win+D** behavior.
@@ -257,6 +262,12 @@ Use `Vmajor.feature.fix`, starting at **V0.0.1**.
 - Keep both README versions, changelogs, package metadata, and build versions consistent. Program metadata omits the `V` prefix.
 
 ## Changelog
+
+### V1.2.2 · 2026-11-30
+
+- Fix vertical scrolling and bottom controls falling outside the visible widget on small screens or scaled displays.
+- Measure and shrink the content after applying compact layout rules, keeping every section and control visible. Preserve the 312px outer width and top clock, and restore 100% scale in larger areas.
+- Pass 52 bilingual layout cases with daily shutdown enabled/disabled, plus the same 52 cases at 150% display scale. Verify unclipped content and real pointer actions; 40 unit tests and the standard Electron UI regression also pass.
 
 ### V1.2.1 · 2026-11-30
 
