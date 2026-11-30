@@ -259,7 +259,8 @@ function Notice({ state, send }: ViewProps) {
     <div className="notice-icon"><Icon size={30}/></div>
     <h1>{shutdown ? t("该为今天收尾了") : resting ? kind === 'eye' ? t("把目光放远一点") : t("起来，走动一下") : kind ? t(labels[kind]) : t("当前没有待办提醒")}</h1>
     {shutdown ? <><div className="notice-countdown amber">{clock(state.shutdown.remaining)}</div><p>{t('将在 {time} 关机，请先保存文件。', { time: time(state.shutdown.at!) })}</p>
-      <button className="primary wide" onClick={() => void send({ type: 'cancel-shutdown' })}>{t("跳过本次关机")}</button><span className="notice-queue">{t("仅跳过这一次，每日关机计划继续保留")}</span></>
+      <div className="notice-actions"><button className="primary wide" onClick={() => void send({ type: 'close-notice' })}>{t("知道了，按计划关机")}</button>
+        <button className="text-button" onClick={() => void send({ type: 'cancel-shutdown' })}>{t("跳过本次关机")}</button></div></>
             : resting ? <><div className="notice-countdown mint">{clock(state.rest!.remaining)}</div><p>{kind === 'eye' ? t("看向约 6 米外，让眼睛轻轻放松。") : t("离开座位，舒展身体，喝一小口水。")}</p>
         <button className="outline wide" onClick={() => void send({ type: 'cancel-rest' })}>{t("结束本次休息")}</button></>
                 : kind ? <><p className="notice-explanation">{kind === 'eye' ? t('专注了一会儿，远眺 {seconds} 秒吧。', { seconds: state.settings.eyeSeconds }) : kind === 'water' ? t('喝几口水，按自己的需要慢慢补充。') : t('站起来活动 {minutes} 分钟，换个姿势。', { minutes: Math.round(state.settings.moveSeconds / 60 * 10) / 10 })}</p>

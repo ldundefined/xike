@@ -4,7 +4,7 @@
 
 A Windows desktop companion for eye breaks, drinking water, movement, and a daily shutdown routine.
 
-**Current version: V1.2.0**
+**Current version: V1.2.1**
 
 **Status: A working Windows desktop application with an installer and an unpacked build.**
 
@@ -12,9 +12,9 @@ Source: [ldundefined/xike](https://github.com/ldundefined/xike). Download Window
 
 ## Install and use
 
-Supported platform: Windows 10/11 x64. Outputs are placed in `release/v1.2.0/`, isolating each version so a new build does not clean an older running build:
+Supported platform: Windows 10/11 x64. Outputs are placed in `release/v1.2.1/`, isolating each version so a new build does not clean an older running build:
 
-- `Xike-Setup-1.2.0.exe`: run the installation wizard, then launch the app.
+- `Xike-Setup-1.2.1.exe`: run the installation wizard, then launch the app.
 - `win-unpacked/息刻.exe`: the unpacked executable. Keep the entire `win-unpacked` directory; copying only the executable will not work.
 
 The widget docks to the right edge of the selected display. It stays 312px wide and fills the available desktop height without covering the taskbar. A live clock, full date, and weekday appear at the top. Drag the top area to another display to dock there. Click the status beside the brand name to pause or resume health reminders.
@@ -45,7 +45,7 @@ This supports ordinary and borderless full-screen windows. **Exclusive full-scre
 
 Closing settings keeps Xike running in the tray. To exit, use **Quit Xike** in the tray menu. The daily shutdown plan remains saved across exits and restarts, but **Xike must be running at the scheduled time**. It does not install a background service or execute shutdown tasks after it exits.
 
-Enable **Shut down every day**, choose a **Shutdown time**, and click **Save shutdown settings**. The same local time repeats daily. **Skip this shutdown** skips only the next occurrence; later daily occurrences remain scheduled. Disable the switch and save to turn off the plan entirely.
+Enable **Shut down every day**, choose a **Shutdown time**, and click **Save shutdown settings**. The same local time repeats daily. The warning’s primary button, **Got it, keep scheduled shutdown**, only dismisses the window. It does not cancel or execute shutdown early; no action is needed for the scheduled shutdown to proceed. **Skip this shutdown** remains a secondary action and skips only the next occurrence; later daily occurrences remain scheduled. Disable the switch and save to turn off the plan entirely.
 
 ### Local configuration
 
@@ -85,6 +85,7 @@ pnpm check       # TypeScript checks
 pnpm test        # Domain, storage, and i18n tests
 pnpm test:ui     # Build and test real Electron windows; simulate shutdown/startup
 pnpm test:fullscreen # Windows fullscreen, native z-order, focus, and dismissal checks
+node scripts/shutdown-notice-test.mjs # Verify shutdown acknowledgement, skipping and simulated execution
 node scripts/glass-test.mjs # Verify native glass on an interactive Windows desktop
 pnpm build       # Compile into dist/
 pnpm start       # Run the compiled application
@@ -255,6 +256,12 @@ Use `Vmajor.feature.fix`, starting at **V0.0.1**.
 - Keep both README versions, changelogs, package metadata, and build versions consistent. Program metadata omits the `V` prefix.
 
 ## Changelog
+
+### V1.2.1 · 2026-11-30
+
+- Fix the shutdown warning promoting skipping as its only primary action.
+- Make acknowledgement the primary action: it dismisses the warning while preserving the scheduled shutdown. Keep skipping as a secondary action, with English and Chinese labels updated.
+- Verify acknowledgement, dismissal, preserved timing, simulated execution, and explicit skipping in real Electron windows. Tests never perform a real shutdown.
 
 ### V1.2.0 · 2026-11-21
 

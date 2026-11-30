@@ -59,7 +59,7 @@ export const english: Record<string, string> = {
   '给专注留一点空隙': 'Make room for a little rest', '本地保存 · 无需账号': 'Local settings · No account',
   '收起提醒': 'Dismiss reminder', '该为今天收尾了': 'Time to wrap up', '把目光放远一点': 'Look a little farther', '起来，走动一下': 'Get up and move',
   '当前没有待办提醒': 'You are all caught up', '将在 {time} 关机，请先保存文件。': 'Shutdown at {time}. Please save your work.',
-  '仅跳过这一次，每日关机计划继续保留': 'Only this occurrence is skipped. The daily plan stays enabled.',
+  '知道了，按计划关机': 'Got it, keep scheduled shutdown',
   '看向约 6 米外，让眼睛轻轻放松。': 'Look about 6 meters away and relax your eyes.',
   '离开座位，舒展身体，喝一小口水。': 'Step away, stretch gently, and take a sip of water.', '结束本次休息': 'End this break',
   '专注了一会儿，远眺 {seconds} 秒吧。': 'Take a moment to look away for {seconds} seconds.',
