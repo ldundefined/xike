@@ -58,7 +58,7 @@ function applyWindowAppearance(window: BrowserWindow) {
   if (opaqueWindows.has(window)) current = { ...current, material: 'solid' };
   const key = `${current.material}:${current.theme}`;
   if (materialCache.get(window) === key) return;
-  if (!skipNativeGlass && supportsAcrylic(process.platform, release())) {
+  if (!skipNativeGlass && !nativeMaterialFailed && supportsAcrylic(process.platform, release())) {
     try {
       if (supportsSystemBackdrop(process.platform, release())) window.setBackgroundMaterial(current.material === 'acrylic' ? 'acrylic' : 'none');
       else setWindows10Glass(window, current.material === 'acrylic', current.theme === 'dark');

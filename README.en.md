@@ -4,7 +4,7 @@
 
 A Windows desktop companion for eye breaks, drinking water, movement, and a daily shutdown routine.
 
-**Current version: V1.2.2**
+**Current version: V1.2.3**
 
 **Status: A working Windows desktop application with an installer and an unpacked build.**
 
@@ -12,9 +12,9 @@ Source: [ldundefined/xike](https://github.com/ldundefined/xike). Download Window
 
 ## Install and use
 
-Supported platform: Windows 10/11 x64. Outputs are placed in `release/v1.2.2/`, isolating each version so a new build does not clean an older running build:
+Supported platform: Windows 10/11 x64. Outputs are placed in `release/v1.2.3/`, isolating each version so a new build does not clean an older running build:
 
-- `Xike-Setup-1.2.2.exe`: run the installation wizard, then launch the app.
+- `Xike-Setup-1.2.3.exe`: run the installation wizard, then launch the app.
 - `win-unpacked/息刻.exe`: the unpacked executable. Keep the entire `win-unpacked` directory; copying only the executable will not work.
 
 The widget docks to the right edge of the selected display. It stays 312px wide and fills the available desktop height without covering the taskbar. A live clock, full date, and weekday appear at the top. Drag the top area to another display to dock there. Click the status beside the brand name to pause or resume health reminders. On smaller screens or at higher Windows display scaling, the widget uses a compact layout and automatically shrinks its contents further when needed. All sections and controls remain visible without vertical or horizontal scrollbars. A larger available area restores 100% scale; the outer window stays 312px wide and fills the work area.
@@ -29,6 +29,8 @@ The widget, settings, reminder windows, tray menu, status and error messages, da
 
 ### Background transparency
 
+Native glass is loaded inside its fallback guard. If native dependencies are missing or fail to load, the app still starts with a solid background and explains the fallback in settings, retaining the user’s glass preference.
+
 The **Frosted glass** switch applies to the widget and reminder windows. Its **Background transparency** slider ranges from **0% to 100%**, with a default of **50%**. Lower values make the background more opaque; higher values reveal more of the blurred desktop. Text and buttons remain opaque. Changes are applied and saved immediately. The settings window keeps a solid background for readability.
 
 ### Reminders over full-screen windows
@@ -41,7 +43,7 @@ This supports ordinary and borderless full-screen windows. **Exclusive full-scre
 
 ### Startup and shutdown
 
-**Start with Windows is off by default.** Enable it in settings and click **Save settings**. Real startup registration is available only in the installed build, not development mode.
+**Start with Windows is off by default.** Enable it in settings and click **Save settings**. Real startup registration is available only in the installed build, not development mode. Installation or upgrade redirects an existing Xike login entry to the new installation path, without creating an entry for users who did not have one or changing Task Manager’s enabled/disabled choice. When an installed build and an older unpacked directory coexist, use the installed build and retain the complete unpacked directory if it is still needed.
 
 Closing settings keeps Xike running in the tray. To exit, use **Quit Xike** in the tray menu. The daily shutdown plan remains saved across exits and restarts, but **Xike must be running at the scheduled time**. It does not install a background service or execute shutdown tasks after it exits.
 
@@ -88,6 +90,8 @@ Vite serves the renderer during development. Restart the development command aft
 pnpm check       # TypeScript checks
 pnpm test        # Domain, storage, and i18n tests
 pnpm test:ui     # Build and test real Electron windows; simulate shutdown/startup
+node scripts/installer-startup-test.mjs # Simulated registry migration; build an installer first for the NSIS cache
+pnpm test:startup # Startup and solid fallback with missing native dependencies
 pnpm test:fit    # Small-screen scaling, overflow and control visibility checks
 pnpm test:fullscreen # Windows fullscreen, native z-order, focus, and dismissal checks
 node scripts/shutdown-notice-test.mjs # Verify shutdown acknowledgement, skipping and simulated execution
@@ -262,6 +266,13 @@ Use `Vmajor.feature.fix`, starting at **V0.0.1**.
 - Keep both README versions, changelogs, package metadata, and build versions consistent. Program metadata omits the `V` prefix.
 
 ## Changelog
+
+### V1.2.3 · 2026-12-09
+
+- Fix upgrades leaving login startup pointed at an old unpacked directory. The installer migrates only an existing Xike entry to its installation path and preserves the system-disabled state.
+- Fix missing native-glass loader files such as index.js aborting the main process during import. Load the module inside the fallback guard, retain the glass preference, and keep reminders and settings working with a solid background.
+- Explicitly unpack the complete Koffi and Windows x64 native packages, including loader scripts and metadata rather than only binaries.
+- Add missing-native-dependency startup coverage, including temporarily removing and restoring index.js in this version’s isolated packaged output. Eight compiled NSIS migration cases use simulated registry I/O. TypeScript checks, 40 unit tests, real Electron UI checks, and Windows 10 desktop blur verification pass. Routine tests never shut down the PC or change its startup registration; the full post-install login flow still requires manual acceptance.
 
 ### V1.2.2 · 2026-11-30
 
