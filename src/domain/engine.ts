@@ -76,7 +76,11 @@ export class Engine {
       this.warned = false;
     }
   }
+  canSkipShutdown(now = this.last.now) {
+    return this.shutdownAt !== null && (!this.shutdownTime || !this.consumedShutdownDate || this.consumedShutdownDate < localDateKey(now));
+  }
   cancelShutdown(status: ShutdownStatus = 'cancelled', now = this.last.now) {
+    if (status === 'cancelled' && !this.canSkipShutdown(now)) return;
     if (this.shutdownTime) {
       this.consumeOccurrence(now);
       this.shutdownStatus = 'scheduled';
@@ -163,7 +167,7 @@ export class Engine {
     return {
       version: metadata.version, settings: { ...this.settings }, remaining: { ...this.remaining }, due: [...this.due],
       rest: this.rest ? { ...this.rest } : null, pauseReason: this.pauseReason, manualPaused: this.manualPaused,
-      shutdown: { at: this.shutdownAt, time: this.shutdownTime, consumedDate: this.consumedShutdownDate, status: this.shutdownStatus, remaining: Math.max(0, (this.shutdownAt ?? now) - now) },
+      shutdown: { at: this.shutdownAt, time: this.shutdownTime, consumedDate: this.consumedShutdownDate, canSkip: this.canSkipShutdown(now), status: this.shutdownStatus, remaining: Math.max(0, (this.shutdownAt ?? now) - now) },
       message: this.message, now, testMode,
     };
   }

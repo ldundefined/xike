@@ -51,7 +51,7 @@ export interface Snapshot {
   rest: { kind: 'eye' | 'move'; remaining: number } | null;
   pauseReason: string | null;
   manualPaused: boolean;
-  shutdown: { at: number | null; time: string | null; consumedDate: string | null; status: ShutdownStatus; remaining: number };
+  shutdown: { at: number | null; time: string | null; consumedDate: string | null; canSkip: boolean; status: ShutdownStatus; remaining: number };
   message: string;
   now: number;
   testMode: boolean;

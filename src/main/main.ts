@@ -184,7 +184,7 @@ function rebuildTray() {
       engine.manualPaused = !engine.manualPaused; pulse(); rebuildTray();
     } },
     { label: t('查看当前提醒'), click: () => { showNotice(true); broadcast(); } },
-    { label: t('跳过本次关机'), enabled: engine.shutdownAt !== null, click: () => {
+    { label: t('跳过本次关机'), enabled: engine.canSkipShutdown(), click: () => {
       void command({ type: 'cancel-shutdown' }, 'widget');
     } },
     { label: t('重置组件到右侧'), click: () => { data.position = undefined; fitWidget(true); showWidget(); } },

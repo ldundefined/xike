@@ -4,7 +4,7 @@
 
 A Windows desktop companion for eye breaks, drinking water, movement, and a daily shutdown routine.
 
-**Current version: V1.2.3**
+**Current version: V1.2.4**
 
 **Status: A working Windows desktop application with an installer and an unpacked build.**
 
@@ -12,9 +12,9 @@ Source: [ldundefined/xike](https://github.com/ldundefined/xike). Download Window
 
 ## Install and use
 
-Supported platform: Windows 10/11 x64. Outputs are placed in `release/v1.2.3/`, isolating each version so a new build does not clean an older running build:
+Supported platform: Windows 10/11 x64. Outputs are placed in `release/v1.2.4/`, isolating each version so a new build does not clean an older running build:
 
-- `Xike-Setup-1.2.3.exe`: run the installation wizard, then launch the app.
+- `Xike-Setup-1.2.4.exe`: run the installation wizard, then launch the app.
 - `win-unpacked/息刻.exe`: the unpacked executable. Keep the entire `win-unpacked` directory; copying only the executable will not work.
 
 The widget docks to the right edge of the selected display. It stays 312px wide and fills the available desktop height without covering the taskbar. A live clock, full date, and weekday appear at the top. Drag the top area to another display to dock there. Click the status beside the brand name to pause or resume health reminders. On smaller screens or at higher Windows display scaling, the widget uses a compact layout and automatically shrinks its contents further when needed. All sections and controls remain visible without vertical or horizontal scrollbars. A larger available area restores 100% scale; the outer window stays 312px wide and fills the work area.
@@ -47,7 +47,7 @@ This supports ordinary and borderless full-screen windows. **Exclusive full-scre
 
 Closing settings keeps Xike running in the tray. To exit, use **Quit Xike** in the tray menu. The daily shutdown plan remains saved across exits and restarts, but **Xike must be running at the scheduled time**. It does not install a background service or execute shutdown tasks after it exits.
 
-Enable **Shut down every day**, choose a **Shutdown time**, and click **Save shutdown settings**. The same local time repeats daily. The warning’s primary button, **Got it, keep scheduled shutdown**, only dismisses the window. It does not cancel or execute shutdown early; no action is needed for the scheduled shutdown to proceed. **Skip this shutdown** remains a secondary action and skips only the next occurrence; later daily occurrences remain scheduled. Disable the switch and save to turn off the plan entirely.
+Enable **Shut down every day**, choose a **Shutdown time**, and click **Save shutdown settings**. The same local time repeats daily. The warning’s primary button, **Got it, keep scheduled shutdown**, only dismisses the window. It does not cancel or execute shutdown early; no action is needed for the scheduled shutdown to proceed. **Skip this shutdown** remains a secondary action and skips one occurrence. The widget, reminder and tray disable skipping after an occurrence is consumed; repeated requests, restarting or saving the same time cannot keep pushing the date forward. Skipping becomes available on the next unconsumed date; later daily occurrences remain scheduled. Disable the switch and save to turn off the plan entirely.
 
 ### Local configuration
 
@@ -266,6 +266,13 @@ Use `Vmajor.feature.fix`, starting at **V0.0.1**.
 - Keep both README versions, changelogs, package metadata, and build versions consistent. Program metadata omits the `V` prefix.
 
 ## Changelog
+
+### V1.2.4 · 2026-12-10
+
+- Fix repeated skipping advancing the scheduled date indefinitely. The main process prevents consuming more future occurrences on an already consumed date.
+- Disable skipping in the widget, reminder and tray until the next unconsumed date; preserve the guard across restarts and saving the same plan.
+- Add 50 repeated skip requests, restart, re-save, day and month boundary regression checks; 42 tests pass.
+- If an older version already pushed the date far forward, disable and save daily shutdown, then enable and save it again to recalculate the plan.
 
 ### V1.2.3 · 2026-12-09
 

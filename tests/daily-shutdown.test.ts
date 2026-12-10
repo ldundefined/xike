@@ -43,6 +43,35 @@ test('已执行日期可持久化，回拨时钟不重复执行同一天', () =>
   engine.restoreDaily('23:30', '2026-11-22', at(21, 22));
   assert.equal(engine.shutdownAt, at(23, 23, 30));
 });
+
+test('连续跳过、重启和重复保存不连续消费未来日期；下一日恢复操作', () => {
+  const start = at(21, 23, 20), engine = create(start);
+  engine.scheduleDaily('23:30', start);
+  engine.cancelShutdown();
+  for (let i = 0; i < 50; i++) engine.cancelShutdown();
+  assert.equal(engine.shutdownAt, at(22, 23, 30));
+  assert.equal(engine.consumedShutdownDate, '2026-11-21');
+  assert.equal(engine.canSkipShutdown(), false);
+  const restored = create(start);
+  restored.restoreDaily('23:30', engine.consumedShutdownDate, start);
+  restored.scheduleDaily('23:30', start);
+  restored.cancelShutdown();
+  assert.equal(restored.shutdownAt, at(22, 23, 30));
+  assert.equal(restored.canSkipShutdown(at(22, 8)), true);
+  restored.cancelShutdown('cancelled', at(22, 8));
+  assert.equal(restored.shutdownAt, at(23, 23, 30));
+});
+
+test('跨月提前跳过下一日后，重复操作不能继续后移', () => {
+  const now = new Date(2026, 10, 30, 23, 59).getTime(), engine = create(now);
+  engine.scheduleDaily('00:05', now);
+  engine.cancelShutdown();
+  const next = engine.shutdownAt;
+  engine.cancelShutdown();
+  assert.equal(engine.shutdownAt, next);
+  assert.equal(engine.canSkipShutdown(new Date(2026, 11, 1, 8).getTime()), false);
+  assert.equal(engine.canSkipShutdown(new Date(2026, 11, 2, 0).getTime()), true);
+});
 test('休眠错过时只跳过本次，恢复后保留下一日计划', () => {
   const start = at(21, 23, 20), engine = create(start);
   engine.scheduleDaily('23:30', start);

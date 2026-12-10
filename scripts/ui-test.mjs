@@ -149,6 +149,12 @@ try {
   await widget.getByRole('button', { name: '跳过本次关机' }).click();
   assert.equal((await state()).shutdown.time, value);
   assert.ok((await state()).shutdown.at > beforeSkip);
+  const skippedOnce = (await state()).shutdown;
+  assert.equal(await widget.getByRole('button', { name: '跳过本次关机' }).isDisabled(), true);
+  for (let i = 0; i < 10; i++) await widget.evaluate(() => window.xike.command({ type: 'cancel-shutdown' }));
+  assert.equal((await state()).shutdown.at, skippedOnce.at);
+  assert.equal((await state()).shutdown.consumedDate, skippedOnce.consumedDate);
+  assert.equal((await state()).shutdown.canSkip, false);
   await settings.getByRole('checkbox', { name: /每天自动关机/ }).uncheck();
   await settings.getByRole('button', { name: '保存关机设置', exact: true }).click();
   assert.equal((await state()).shutdown.at, null);
